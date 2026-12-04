@@ -21,7 +21,6 @@ This stack creates a DigitalOcean Droplet virtual machine with configurable opti
 | with_backups | Enable automatic backups | &nbsp; |
 | with_monitoring | Enable DigitalOcean monitoring | &nbsp; |
 | with_ipv6 | Enable IPv6 networking | &nbsp; |
-| with_private_networking | Enable private networking between Droplets | &nbsp; |
 | with_resize_disk | Allow disk resizing | &nbsp; |
 | timeout | Execution timeout in seconds | 600 |
 

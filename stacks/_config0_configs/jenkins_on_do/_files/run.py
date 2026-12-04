@@ -30,7 +30,6 @@ class Main(newSchedStack):
         self.parse.add_optional(key="with_monitoring", tags="droplet", types="bool")
         self.parse.add_optional(key="with_backups", tags="droplet", types="bool")
         self.parse.add_optional(key="with_ipv6", tags="droplet", types="bool")
-        self.parse.add_optional(key="with_private_networking", tags="droplet", types="bool")
         self.parse.add_optional(key="with_resize_disk", tags="droplet", types="bool")
         self.parse.add_optional(key="cloud_tags_hash", tags="ssh_key,droplet", types="str")
 

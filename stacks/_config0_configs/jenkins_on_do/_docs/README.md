@@ -20,7 +20,6 @@ This stack automates the deployment of a Jenkins instance on DigitalOcean. It cr
 | with_monitoring | Enable monitoring for the droplet | &nbsp; |
 | with_backups | Enable backups for the droplet | &nbsp; |
 | with_ipv6 | Enable IPv6 for the droplet | &nbsp; |
-| with_private_networking | Enable private networking for the droplet | &nbsp; |
 | with_resize_disk | Enable disk resizing for the droplet | &nbsp; |
 | cloud_tags_hash | Resource tags for cloud provider | &nbsp; |
 

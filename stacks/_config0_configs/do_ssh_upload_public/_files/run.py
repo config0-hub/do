@@ -19,6 +19,7 @@ from config0_publisher.terraform import TFConstructor
 
 
 def run(stackargs):
+    """Encode literal public_key text. Input variables already carry base64."""
 
     # Instantiate authoring stack
     stack = newStack(stackargs)
@@ -38,15 +39,18 @@ def run(stackargs):
     stack.init_execgroups()
     stack.init_substacks()
 
-    if not stack.get_attr("public_key") and stack.inputvars.get("public_key"):
-        stack.set_variable("public_key", stack.inputvars["public_key"])
+    public_key = stack.get_attr("public_key")
+    if public_key:
+        public_key = stack.serialize(public_key, json=False)
+    else:
+        public_key = stack.inputvars.get("public_key")
 
-    if not stack.get_attr("public_key"):
+    if not public_key:
         msg = "public_key is missing"
         raise Exception(msg)
 
     stack.set_variable("ssh_public_key",
-                       stack.public_key,
+                       public_key,
                        tags="tfvar",
                        types="str")
 

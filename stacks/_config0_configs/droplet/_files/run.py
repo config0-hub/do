@@ -55,10 +55,6 @@ def run(stackargs):
                              tags="tfvar",
                              types="bool")
 
-    stack.parse.add_optional(key="with_private_networking",
-                             tags="tfvar",
-                             types="bool")
-
     stack.parse.add_optional(key="with_resize_disk",
                              tags="tfvar",
                              types="bool")
