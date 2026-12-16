@@ -16,12 +16,12 @@ This stack creates and manages DigitalOcean Kubernetes Service (DOKS) clusters u
 
 | Name                         | Description                              | Default         |
 |------------------------------|------------------------------------------|-----------------|
-| doks_cluster_version         | Kubernetes version for DOKS              | 1.32            |
+| doks_cluster_version         | Kubernetes version for DOKS              | 1.37            |
 | doks_cluster_pool_size       | Node pool size/instance type             | s-1vcpu-2gb-amd |
 | doks_cluster_pool_node_count | Initial node count in cluster            | 1               |
 | doks_cluster_autoscale_min   | Minimum node count for autoscaling       | 1               |
 | doks_cluster_autoscale_max   | Maximum node count for autoscaling       | 3               |
-| tf_runtime                   | Terraform runtime version                | tofu:1.9.1      |
+| tf_runtime                   | Terraform runtime version                | tofu:1.13.11    |
 | timeout                      | Configuration for timeout                | 2700            |
 
 ## Dependencies

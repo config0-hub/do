@@ -14,7 +14,7 @@ variable "doks_cluster_name" {
 variable "doks_cluster_version" {
   description = "Kubernetes version provided by DOKS"
   type        = string
-  default     = "1.21.3-do.0"
+  default     = "1.37"
 }
 
 variable "doks_cluster_pool_size" {

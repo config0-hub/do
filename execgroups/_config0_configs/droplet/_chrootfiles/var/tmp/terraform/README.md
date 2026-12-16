@@ -26,7 +26,7 @@ module "do_droplet" {
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
 | ssh_key_id | The DigitalOcean SSH key ID to use for Droplet access | string | n/a | yes |
-| image | The Droplet image slug or ID to use for creation | string | `"ubuntu-20-04-x64"` | no |
+| image | The Droplet image slug or ID to use for creation | string | `"ubuntu-26-04-x64"` | no |
 | hostname | The hostname of the Droplet that will be created | string | `"config0-demo"` | no |
 | do_region | The DigitalOcean region where the Droplet will be provisioned | string | `"NYC1"` | no |
 | size | The Droplet size/plan to use (determines CPU, RAM, and disk) | string | `"s-1vcpu-1gb"` | no |

@@ -6,7 +6,7 @@ variable "ssh_key_id" {
 variable "image" {
   description = "The Droplet image slug or ID to use for creation"
   type        = string
-  default     = "ubuntu-20-04-x64"
+  default     = "ubuntu-26-04-x64"
 }
 
 variable "hostname" {

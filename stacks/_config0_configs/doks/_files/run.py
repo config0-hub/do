@@ -37,7 +37,7 @@ def run(stackargs):
     stack.parse.add_optional(key="doks_cluster_version",
                              tags="tfvar,db",
                              types="str",
-                             default="1.32")
+                             default="1.37")
 
     stack.parse.add_optional(key="doks_cluster_pool_size",
                              tags="tfvar",
@@ -60,7 +60,7 @@ def run(stackargs):
                              default="3")
 
     stack.parse.add_optional(key="tf_runtime",
-                             default="tofu:1.10.6",
+                             default="tofu:1.13.11",
                              types="str")
 
     # Section 2:
