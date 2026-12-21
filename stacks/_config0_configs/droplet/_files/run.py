@@ -19,11 +19,9 @@ from config0_publisher.terraform import TFConstructor
 
 
 def run(stackargs):
-
-    # instantiate authoring stack
+    """Declare a Droplet with an existing DigitalOcean SSH key."""
     stack = newStack(stackargs)
 
-    # Add default variables
     stack.parse.add_required(key="ssh_key_id",
                              tags="tfvar,db",
                              types="str")
@@ -59,14 +57,9 @@ def run(stackargs):
                              tags="tfvar",
                              types="bool")
 
-    # declare execution groups
-    stack.add_execgroup("config0-hub:::do::droplet",
-                        "tf_execgroup")
-
-    # Add substack
+    stack.add_execgroup("config0-hub:::do::droplet", "tf_execgroup")
     stack.add_substack("config0-hub:::config0_core::tf_executor")
 
-    # initialize variables
     stack.init_variables()
     stack.init_execgroups()
     stack.init_substacks()
@@ -78,7 +71,6 @@ def run(stackargs):
 
     stack.set_variable("timeout", 600)
 
-    # use the terraform constructor (helper)
     tf = TFConstructor(stack=stack,
                        execgroup_name=stack.tf_execgroup.name,
                        ssm_obj=ssm_obj,
@@ -86,13 +78,13 @@ def run(stackargs):
                        resource_name=stack.hostname,
                        resource_type="server")
 
+    # Use the hostname for both name and hostname on the server record.
     tf.include(values={
         "do_region": stack.do_region,
         "name": stack.hostname,
         "hostname": stack.hostname
     })
 
-    # publish the info
     tf.output(keys=["id",
                     "hostname",
                     "image",
@@ -101,8 +93,6 @@ def run(stackargs):
                     "do_region",
                     "urn"])
 
-    # finalize the tf_executor
-    stack.tf_executor.insert(display=True,
-                             **tf.get())
+    stack.tf_executor.insert(display=True, **tf.get())
 
     return stack.get_results()

@@ -1,22 +1,12 @@
-# DigitalOcean SSH Key Upload
+# Upload an SSH public key to DigitalOcean
 
-## Description
-This stack uploads an SSH public key to a DigitalOcean account and makes it available for use with DigitalOcean resources.
+Set `key_name` to the name to register in DigitalOcean. Supply `DO_TOKEN` as
+an input variable. The stack accepts the public key in two forms:
 
-## Variables
+- Pass plain SSH public key text in the `public_key` stack argument.
+- If you omit that argument, provide base64-encoded key text in the `public_key` input variable.
 
-### Required
-
-| Name | Description | Default |
-|------|-------------|---------|
-| key_name | SSH key identifier for resource access | &nbsp; |
-| public_key | SSH public key content | &nbsp; |
-
-### Optional
-
-| Name | Description | Default |
-|------|-------------|---------|
-| timeout | Configuration for timeout | 600 |
+The stack fails if neither source provides a key. It sets a 600-second timeout.
 
 ## Dependencies
 

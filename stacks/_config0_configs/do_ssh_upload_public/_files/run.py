@@ -19,26 +19,20 @@ from config0_publisher.terraform import TFConstructor
 
 
 def run(stackargs):
-    """Encode literal public_key text. Input variables already carry base64."""
-
-    # Instantiate authoring stack
+    """Register a supplied SSH public key in DigitalOcean."""
     stack = newStack(stackargs)
 
-    # Add default variables
     stack.parse.add_required(key="key_name", types="str")
     stack.parse.add_optional(key="public_key", types="str")
 
-    # Declare execution groups
     stack.add_execgroup("config0-hub:::do::ssh_key_upload", "tf_execgroup")
-
-    # Add substack
     stack.add_substack("config0-hub:::config0_core::tf_executor")
 
-    # Initialize Variables in stack
     stack.init_variables()
     stack.init_execgroups()
     stack.init_substacks()
 
+    # Encode literal key text once. The input variable already holds base64.
     public_key = stack.get_attr("public_key")
     if public_key:
         public_key = stack.serialize(public_key, json=False)
@@ -49,16 +43,8 @@ def run(stackargs):
         msg = "public_key is missing"
         raise Exception(msg)
 
-    stack.set_variable("ssh_public_key",
-                       public_key,
-                       tags="tfvar",
-                       types="str")
-
-    stack.set_variable("ssh_key_name",
-                       stack.key_name,
-                       tags="tfvar,db",
-                       types="str")
-
+    stack.set_variable("ssh_public_key", public_key, tags="tfvar", types="str")
+    stack.set_variable("ssh_key_name", stack.key_name, tags="tfvar,db", types="str")
     stack.set_variable("timeout", 600)
 
     ssm_obj = {
@@ -66,7 +52,6 @@ def run(stackargs):
         "DIGITALOCEAN_ACCESS_TOKEN": stack.inputvars["DO_TOKEN"]
     }
 
-    # Use the terraform constructor (helper)
     tf = TFConstructor(stack=stack,
                        execgroup_name=stack.tf_execgroup.name,
                        provider="do",
@@ -83,10 +68,8 @@ def run(stackargs):
 
     tf.include(maps={"id": "ssh_key_id"})
 
-    # Publish the info
     tf.output(keys=["id", "name", "ssh_key_id"])
 
-    # Finalize the tf_executor
     stack.tf_executor.insert(display=True, **tf.get())
 
     return stack.get_results()

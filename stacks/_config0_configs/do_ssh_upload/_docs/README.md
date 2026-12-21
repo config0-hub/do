@@ -1,20 +1,11 @@
-# DigitalOcean SSH Key Upload
+# Upload a recorded SSH key to DigitalOcean
 
-## Description
-This stack uploads an SSH public key to DigitalOcean, allowing it to be used for resource access with DigitalOcean services. The stack retrieves SSH public keys from Config0's resource database and associates them with your DigitalOcean account.
+Supply `key_name` or `name`. If both are set, `key_name` wins. The stack looks
+for an `ssh_key_pair` with that name, then tries `ssh_public_key` if no pair
+matches. More than one match at either step stops the upload.
 
-## Variables
-
-### Required
-None - Either `key_name` or `name` must be provided.
-
-### Optional
-| Name | Description | Default |
-|------|-------------|---------|
-| key_name | SSH key identifier for resource access | &nbsp; |
-| name | Alternative name for key_name if key_name is not set | &nbsp; |
-| ssh_key_name | Name label for SSH key | &nbsp; |
-| timeout | Maximum time for execution | 600 |
+The record must contain `public_key_hash` in base64 or `public_key` as text.
+The stack reads `DO_TOKEN` from input variables and sets a 600-second timeout.
 
 ## Dependencies
 

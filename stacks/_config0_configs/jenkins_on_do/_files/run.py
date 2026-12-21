@@ -73,7 +73,7 @@ class Main(newSchedStack):
         self.parse.add_required(key="ssh_key_id",
                                 tags="droplet",
                                 types="str",
-                                default="selector:::ssh_key_info::id")
+                                default="selector:::ssh_key_info::ssh_key_id")
 
         self.stack.init_variables()
         self._set_hostname()

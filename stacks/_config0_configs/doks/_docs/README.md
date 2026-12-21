@@ -1,7 +1,7 @@
-# DigitalOcean Kubernetes Service (DOKS) Stack
+# DigitalOcean Kubernetes cluster
 
-## Description
-This stack creates and manages DigitalOcean Kubernetes Service (DOKS) clusters using Terraform/OpenTofu. It automates the provisioning and configuration of Kubernetes clusters in DigitalOcean cloud.
+`doks` creates one cluster with an autoscaling node pool. Supply `DO_TOKEN`
+as an input variable. The stack sets a 2,700-second timeout.
 
 ## Variables
 
@@ -10,19 +10,18 @@ This stack creates and manages DigitalOcean Kubernetes Service (DOKS) clusters u
 | Name              | Description                           | Default |
 |-------------------|---------------------------------------|---------|
 | doks_cluster_name | Kubernetes cluster name               | &nbsp;  |
-| do_region         | DigitalOcean deployment region        | lon1    |
 
 ### Optional Variables
 
 | Name                         | Description                              | Default         |
 |------------------------------|------------------------------------------|-----------------|
-| doks_cluster_version         | Kubernetes version for DOKS              | 1.37            |
-| doks_cluster_pool_size       | Node pool size/instance type             | s-1vcpu-2gb-amd |
-| doks_cluster_pool_node_count | Initial node count in cluster            | 1               |
-| doks_cluster_autoscale_min   | Minimum node count for autoscaling       | 1               |
-| doks_cluster_autoscale_max   | Maximum node count for autoscaling       | 3               |
-| tf_runtime                   | Terraform runtime version                | tofu:1.13.11    |
-| timeout                      | Configuration for timeout                | 2700            |
+| do_region                    | DigitalOcean region slug                 | `lon1`            |
+| doks_cluster_version         | Kubernetes version for DOKS              | `1.37`            |
+| doks_cluster_pool_size       | Node pool size/instance type             | `s-1vcpu-2gb-amd` |
+| doks_cluster_pool_node_count | Initial node count in cluster            | `1`               |
+| doks_cluster_autoscale_min   | Minimum node count for autoscaling       | `1`               |
+| doks_cluster_autoscale_max   | Maximum node count for autoscaling       | `3`               |
+| tf_runtime                   | Runtime for the Terraform execgroup      | `tofu:1.13.11`    |
 
 ## Dependencies
 

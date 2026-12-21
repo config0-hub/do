@@ -1,7 +1,8 @@
 # DigitalOcean Droplet
 
-## Description
-This stack creates a DigitalOcean Droplet virtual machine with configurable options for networking, monitoring, and backups.
+The stack creates one Droplet with an existing DigitalOcean SSH key. Supply
+`DO_TOKEN` as an input variable. The execgroup uses `ubuntu-26-04-x64` by
+default. The stack sets a 600-second timeout.
 
 ## Variables
 
@@ -9,20 +10,19 @@ This stack creates a DigitalOcean Droplet virtual machine with configurable opti
 
 | Name | Description | Default |
 |------|-------------|---------|
-| ssh_key_id | SSH key ID for resource access | &nbsp; |
-| hostname | Server hostname | _random |
+| ssh_key_id | DigitalOcean ID of the SSH key to install | &nbsp; |
 
 ### Optional Variables
 
 | Name | Description | Default |
 |------|-------------|---------|
-| do_region | DigitalOcean deployment region | NYC1 |
-| size | Droplet size/plan specification | s-1vcpu-1gb |
-| with_backups | Enable automatic backups | &nbsp; |
-| with_monitoring | Enable DigitalOcean monitoring | &nbsp; |
-| with_ipv6 | Enable IPv6 networking | &nbsp; |
-| with_resize_disk | Allow disk resizing | &nbsp; |
-| timeout | Execution timeout in seconds | 600 |
+| hostname | Droplet hostname | `_random` |
+| do_region | DigitalOcean region | `NYC1` |
+| size | Droplet size slug | `s-1vcpu-1gb` |
+| with_backups | Enable automatic backups | `false` |
+| with_monitoring | Install the monitoring agent | `false` |
+| with_ipv6 | Enable IPv6 | `false` |
+| with_resize_disk | Grow the disk when resizing to a larger Droplet | `false` |
 
 ## Dependencies
 

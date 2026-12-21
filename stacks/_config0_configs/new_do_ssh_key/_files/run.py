@@ -19,15 +19,13 @@ from config0_publisher.terraform import TFConstructor
 
 
 def run(stackargs):
-
-    # Instantiate authoring stack
+    """Create an EC2 key pair and register the public key in DigitalOcean."""
     stack = newStack(stackargs)
 
-    # Add default variables
     stack.parse.add_optional(key="name", types="str", tags="upload")
     stack.parse.add_optional(key="ssh_key_name", types="str")
 
-    # The key pair's region. AWS keeps the private half in SSM there.
+    # EC2 stores the private key in Parameter Store in this AWS region.
     stack.parse.add_optional(key="aws_default_region",
                              default="ap-northeast-1",
                              tags="tfvar,db,resource,tf_exec_env",
@@ -37,36 +35,28 @@ def run(stackargs):
                              types="str",
                              tags="upload")
 
-    # Declare execution groups
     stack.add_execgroup("config0-hub:::aws::ssh_key_pair", "tf_execgroup")
     stack.add_substack("config0-hub:::config0_core::tf_executor")
     stack.add_substack("config0-hub:::do::do_ssh_upload")
 
-    # Initialize Variables in stack
     stack.init_variables()
     stack.init_execgroups()
     stack.init_substacks()
 
-    # Use ssh_key_name as name if name is not provided
     if not stack.get_attr("name") and stack.get_attr("ssh_key_name"):
         stack.set_variable("name",
-                          stack.ssh_key_name,
-                          tags="upload",
-                          types="str")
+                           stack.ssh_key_name,
+                           tags="upload",
+                           types="str")
 
     if not stack.get_attr("name"):
         raise Exception("either name or ssh_key_name required")
 
-    # The key pair takes the name as its key_name
-    stack.set_variable("key_name",
-                       stack.name,
-                       tags="tfvar,db",
-                       types="str")
+    stack.set_variable("key_name", stack.name, tags="tfvar,db", types="str")
 
     stack.verify_variables()
 
-    # Create the key pair. EC2 generates it and keeps the private half in
-    # SSM; the ssh_key_pair row names that parameter, never the key.
+    # Record the SSM path, not the private key.
     tf = TFConstructor(stack=stack,
                        provider="aws",
                        execgroup_name=stack.tf_execgroup.name,
@@ -81,8 +71,7 @@ def run(stackargs):
 
     stack.tf_executor.insert(display=True, **tf.get())
 
-    # Upload the public half to DigitalOcean. do_ssh_upload reads it from the
-    # ssh_key_pair row.
+    # do_ssh_upload looks up the public key by name in the ssh_key_pair record.
     arguments = stack.get_tagged_vars(tag="upload", output="dict")
     human_description = f"upload ssh_public_key {stack.name} to DO"
     inputargs = {

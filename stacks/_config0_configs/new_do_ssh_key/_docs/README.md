@@ -1,4 +1,4 @@
-# Digital Ocean SSH Key Management
+# Create an EC2 key pair for DigitalOcean
 
 ## Description
 This stack creates a new SSH key pair and uploads the public key to DigitalOcean for use with DigitalOcean resources. EC2 generates the key pair in the `aws_default_region` of your AWS account and keeps the private half in SSM Parameter Store at `/ec2/keypair/<key_pair_id>`. The `ssh_key_pair` resource records `key_name`, `key_pair_id`, `public_key` and `private_key_ssm_path`, the name of that parameter. No Config0 state or record holds the private half. Removing the stack deletes the key pair, and AWS deletes the parameter with it.
@@ -6,15 +6,15 @@ This stack creates a new SSH key pair and uploads the public key to DigitalOcean
 ## Variables
 
 ### Required
-Either `name` or `ssh_key_name` must be provided. It is also the EC2 key pair name, unique per account and region.
+Supply `name` or `ssh_key_name`. The stack prefers `name` when both are set.
+The EC2 key pair name must be unique in the AWS account and region.
+The upload stack reads `DO_TOKEN` from input variables.
 
 ### Optional
 | Name | Description | Default |
 |------|-------------|---------|
-| name | Configuration for name | &nbsp; |
-| ssh_key_name | Name label for SSH key | &nbsp; |
-| aws_default_region | AWS region of the key pair and of its SSM parameter | ap-northeast-1 |
-| cloud_tags_hash | Resource tags for cloud provider | &nbsp; |
+| aws_default_region | AWS region of the key pair and of its SSM parameter | `ap-northeast-1` |
+| cloud_tags_hash | Tag data forwarded to the upload stack | &nbsp; |
 
 ## Dependencies
 

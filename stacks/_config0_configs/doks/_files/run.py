@@ -19,12 +19,9 @@ from config0_publisher.terraform import TFConstructor
 
 
 def run(stackargs):
-
-    # instantiate authoring stack
+    """Declare a DigitalOcean Kubernetes cluster with one autoscaling node pool."""
     stack = newStack(stackargs)
 
-    # Section 1:
-    # Add variables for the stack (many fetched from OpenTofu variables)
     stack.parse.add_required(key="doks_cluster_name",
                              tags="tfvar,db",
                              types="str")
@@ -63,38 +60,21 @@ def run(stackargs):
                              default="tofu:1.13.11",
                              types="str")
 
-    # Section 2:
-    # Declare execution groups - for simplicity we alias "tf_execgroup"
-    # the execgroup must be fully qualified <repo_owner>:::<repo_name>::<execgroup_name>
-    stack.add_execgroup("config0-hub:::do::doks",
-                        "tf_execgroup")
-
-    # Section 3:
-    # Add substack - for OpenTofu it will almost always be config0-hub:::config0_core::tf_executor
+    stack.add_execgroup("config0-hub:::do::doks", "tf_execgroup")
     stack.add_substack("config0-hub:::config0_core::tf_executor")
 
-    # Section 4:
-    # Initialize Variables in stack
     stack.init_variables()
     stack.init_execgroups()
     stack.init_substacks()
 
-    # Section 5:
-    # For sensitive upload to ssm parameter store which will automatically expire/remove object
+    # Supply the same token under both names the DigitalOcean provider accepts.
     ssm_obj = {
         "DIGITALOCEAN_TOKEN": stack.inputvars["DO_TOKEN"],
         "DIGITALOCEAN_ACCESS_TOKEN": stack.inputvars["DO_TOKEN"]
     }
 
-    # Section 6:
-    # if timeout exceeds 800, then it will use codebuild to execute tf
-    # otherwise, at 800 seconds or less, it will use a lambda function
-    # which is faster since lambda coldstarts is less than codebuild
     stack.set_variable("timeout", 2700)
 
-    # Section 7:
-    # use the terraform constructor (helper)
-    # but this is optional
     tf = TFConstructor(stack=stack,
                        execgroup_name=stack.tf_execgroup.name,
                        provider="do",
@@ -102,17 +82,14 @@ def run(stackargs):
                        resource_name=stack.doks_cluster_name,
                        resource_type="doks")
 
-    # Section 8:
+    # The state key uses do_region. The resource records the requested version.
     tf.include(values={
         "do_region": stack.do_region,
         "doks_version": stack.doks_cluster_version
     })
 
-    # Section 9:
     tf.include(maps={"cluster_id": "id"})
 
-    # Section 10:
-    # keys to publish and display in SaaS UI
     tf.output(keys=["doks_version",
                     "do_region",
                     "service_subnet",
@@ -120,14 +97,10 @@ def run(stackargs):
                     "vpc_uuid",
                     "endpoint"])
 
-    # Section 11:
-    # Finalize the tf_executor
+    # tf_runtime selects the executor binary, not a cluster setting.
     inputargs = tf.get()
     inputargs["overide_values"]["tf_runtime"] = stack.tf_runtime
 
-    stack.tf_executor.insert(display=True,
-                            **inputargs)
+    stack.tf_executor.insert(display=True, **inputargs)
 
-    # Section 12:
-    # return results
     return stack.get_results()

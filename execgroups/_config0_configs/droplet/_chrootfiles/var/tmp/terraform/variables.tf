@@ -1,53 +1,58 @@
+variable "cloud_tags" {
+  description = "Tags to apply to the Droplet as key:value pairs."
+  type        = map(string)
+  default     = {}
+}
+
 variable "ssh_key_id" {
-  description = "The DigitalOcean SSH key ID to use for Droplet access"
+  description = "ID of the DigitalOcean SSH key to install on the Droplet."
   type        = string
 }
 
 variable "image" {
-  description = "The Droplet image slug or ID to use for creation"
+  description = "Image slug or ID for the Droplet."
   type        = string
   default     = "ubuntu-26-04-x64"
 }
 
 variable "hostname" {
-  description = "The hostname of the Droplet that will be created"
+  description = "Hostname to assign to the Droplet."
   type        = string
   default     = "config0-demo"
 }
 
 variable "do_region" {
-  description = "The DigitalOcean region where the Droplet will be provisioned"
+  description = "DigitalOcean region slug for the Droplet."
   type        = string
   default     = "NYC1"
 }
 
 variable "size" {
-  description = "The Droplet size/plan to use (determines CPU, RAM, and disk)"
+  description = "Size slug that sets the Droplet CPU, memory and disk capacity."
   type        = string
   default     = "s-1vcpu-1gb"
 }
 
 variable "with_backups" {
-  description = "Boolean controlling if automated backups are enabled"
+  description = "Enable automatic Droplet backups."
   type        = bool
   default     = false
 }
 
 variable "with_monitoring" {
-  description = "Boolean controlling whether DigitalOcean monitoring agent is installed"
+  description = "Install the DigitalOcean monitoring agent."
   type        = bool
   default     = false
 }
 
 variable "with_ipv6" {
-  description = "Boolean controlling if IPv6 networking is enabled"
+  description = "Enable IPv6 on the Droplet."
   type        = bool
   default     = false
 }
 
 variable "with_resize_disk" {
-  description = "Whether to increase the disk size when resizing a Droplet"
+  description = "Grow the disk when resizing to a larger Droplet."
   type        = bool
   default     = false
 }
-
