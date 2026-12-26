@@ -16,7 +16,7 @@ default. The stack sets a 600-second timeout.
 
 | Name | Description | Default |
 |------|-------------|---------|
-| hostname | Droplet hostname | `_random` |
+| hostname | Droplet hostname. Unset, a name derived from the schedule, the same on every rerun | `None` |
 | do_region | DigitalOcean region | `NYC1` |
 | size | Droplet size slug | `s-1vcpu-1gb` |
 | with_backups | Enable automatic backups | `false` |

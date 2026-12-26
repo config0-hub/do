@@ -1,0 +1,5 @@
+desc: Draft pending live validation. Create a private, versioned DigitalOcean Spaces bucket.
+author: Gary Leong <gary@config0.com>
+license: GPL-3.0
+categories: [infrastructure, terraform]
+tags: [digitalocean, spaces, object-storage]

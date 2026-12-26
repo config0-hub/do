@@ -15,12 +15,15 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+import shlex
+
 from config0_publisher.terraform import TFConstructor
 
 
 def run(stackargs):
     """Declare a DigitalOcean Kubernetes cluster with one autoscaling node pool."""
     stack = newStack(stackargs)
+    stack.archive.run_timeout = 3600
 
     stack.parse.add_required(key="doks_cluster_name",
                              tags="tfvar,db",
@@ -67,40 +70,24 @@ def run(stackargs):
     stack.init_execgroups()
     stack.init_substacks()
 
-    # Supply the same token under both names the DigitalOcean provider accepts.
-    ssm_obj = {
-        "DIGITALOCEAN_TOKEN": stack.inputvars["DO_TOKEN"],
-        "DIGITALOCEAN_ACCESS_TOKEN": stack.inputvars["DO_TOKEN"]
-    }
-
     stack.set_variable("timeout", 2700)
 
     tf = TFConstructor(stack=stack,
                        execgroup_name=stack.tf_execgroup.name,
                        provider="do",
-                       ssm_obj=ssm_obj,
+                       ssm_obj={"DIGITALOCEAN_TOKEN": shlex.quote(stack.inputvars["DO_TOKEN"])},
+                       tf_runtime=stack.tf_runtime,
                        resource_name=stack.doks_cluster_name,
                        resource_type="doks")
 
-    # The state key uses do_region. The resource records the requested version.
-    tf.include(values={
-        "do_region": stack.do_region,
-        "doks_version": stack.doks_cluster_version
-    })
-
-    tf.include(maps={"cluster_id": "id"})
-
-    tf.output(keys=["doks_version",
+    tf.output(keys=["cluster_id",
+                    "doks_version",
                     "do_region",
                     "service_subnet",
                     "urn",
                     "vpc_uuid",
                     "endpoint"])
 
-    # tf_runtime selects the executor binary, not a cluster setting.
-    inputargs = tf.get()
-    inputargs["overide_values"]["tf_runtime"] = stack.tf_runtime
-
-    stack.tf_executor.insert(display=True, **inputargs)
+    stack.tf_executor.insert(display=True, **tf.get())
 
     return stack.get_results()

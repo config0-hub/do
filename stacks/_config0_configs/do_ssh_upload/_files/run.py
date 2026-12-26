@@ -61,6 +61,7 @@ def _get_ssh_public_key(stack):
 def run(stackargs):
     """Register a public key from a Config0 resource in DigitalOcean."""
     stack = newStack(stackargs)
+    stack.archive.run_timeout = 600
 
     stack.parse.add_optional(key="key_name")
     stack.parse.add_optional(key="name", types="str")

@@ -1,0 +1,5 @@
+desc: Draft pending live validation. Create a DigitalOcean PostgreSQL cluster in a VPC with trusted sources.
+author: Gary Leong <gary@config0.com>
+license: GPL-3.0
+categories: [database, terraform]
+tags: [digitalocean, postgresql, vpc]

@@ -21,6 +21,7 @@ from config0_publisher.terraform import TFConstructor
 def run(stackargs):
     """Register a supplied SSH public key in DigitalOcean."""
     stack = newStack(stackargs)
+    stack.archive.run_timeout = 600
 
     stack.parse.add_required(key="key_name", types="str")
     stack.parse.add_optional(key="public_key", types="str")

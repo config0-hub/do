@@ -15,6 +15,8 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+import hashlib
+
 from config0_publisher.terraform import TFConstructor
 
 
@@ -26,9 +28,9 @@ def run(stackargs):
                              tags="tfvar,db",
                              types="str")
 
-    stack.parse.add_required(key="hostname",
+    stack.parse.add_optional(key="hostname",
                              tags="tfvar,db",
-                             default="_random",
+                             default=None,
                              types="str")
 
     stack.parse.add_optional(key="do_region",
@@ -63,6 +65,13 @@ def run(stackargs):
     stack.init_variables()
     stack.init_execgroups()
     stack.init_substacks()
+
+    # Unset, the hostname is derived from the schedule, so a rerun keeps the same Droplet.
+    if not stack.get_attr("hostname"):
+        stack.set_variable("hostname",
+                           f"h{hashlib.md5(f'{stack.schedule_id}:hostname'.encode()).hexdigest()[:15]}",
+                           tags="tfvar,db",
+                           types="str")
 
     ssm_obj = {
         "DIGITALOCEAN_TOKEN": stack.inputvars["DO_TOKEN"],

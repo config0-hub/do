@@ -9,7 +9,7 @@ variable "doks_cluster_name" {
 }
 
 variable "doks_cluster_version" {
-  description = "Kubernetes version slug for the DOKS cluster."
+  description = "Available DOKS minor version or exact release slug."
   type        = string
   default     = "1.37"
 }
@@ -41,12 +41,39 @@ variable "auto_upgrade" {
   default     = true
 }
 
+locals {
+  minor = can(regex("^[0-9]+[.][0-9]+$", var.doks_cluster_version))
+}
+
+data "digitalocean_kubernetes_versions" "requested" {
+  count          = local.minor ? 1 : 0
+  version_prefix = "${var.doks_cluster_version}."
+}
+
 resource "digitalocean_kubernetes_cluster" "primary" {
-  name         = var.doks_cluster_name
-  version      = var.doks_cluster_version
-  region       = var.do_region
-  auto_upgrade = var.auto_upgrade
-  tags         = [var.do_region, var.doks_cluster_name]
+  lifecycle {
+    # The autoscaler owns the node count after creation. A rerun must not set
+    # the pool back to the first number.
+    ignore_changes = [node_pool[0].node_count]
+    precondition {
+      condition     = local.minor ? length(data.digitalocean_kubernetes_versions.requested[0].valid_versions) > 0 : can(regex("^[0-9]+[.][0-9]+[.][0-9]+-do[.][0-9]+$", var.doks_cluster_version))
+      error_message = "Choose a supported DOKS release."
+    }
+    precondition {
+      condition     = var.doks_cluster_autoscale_min <= var.doks_cluster_pool_node_count && var.doks_cluster_pool_node_count <= var.doks_cluster_autoscale_max
+      error_message = "Initial node count must be within the autoscaling range."
+    }
+  }
+
+  # When unset, DigitalOcean turns on this paid option for 1.36 and later.
+  ha               = false
+  skip_kube_config = true
+  surge_upgrade    = true
+  name             = var.doks_cluster_name
+  version          = local.minor ? data.digitalocean_kubernetes_versions.requested[0].latest_version : var.doks_cluster_version
+  region           = var.do_region
+  auto_upgrade     = local.minor && var.auto_upgrade
+  tags             = [var.do_region, var.doks_cluster_name]
 
   node_pool {
     name       = "${var.doks_cluster_name}-pool"
@@ -65,6 +92,10 @@ resource "digitalocean_kubernetes_cluster" "primary" {
   }
 }
 
+output "doks_version" {
+  value = digitalocean_kubernetes_cluster.primary.version
+}
+
 output "service_subnet" {
   description = "CIDR block for Kubernetes service IP addresses."
   value       = digitalocean_kubernetes_cluster.primary.service_subnet
@@ -72,6 +103,11 @@ output "service_subnet" {
 
 output "id" {
   description = "DigitalOcean cluster ID."
+  value       = digitalocean_kubernetes_cluster.primary.id
+}
+
+output "cluster_id" {
+  description = "Cluster ID for selectors reading the stored resource."
   value       = digitalocean_kubernetes_cluster.primary.id
 }
 

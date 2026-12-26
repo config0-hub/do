@@ -118,7 +118,7 @@ class Main(newSchedStack):
         # Create and upload SSH key
         sched = self.new_schedule()
         sched.job = "ssh_key"
-        sched.archive.timeout = 1800
+        sched.archive.run_timeout = 900
         sched.archive.timewait = 120
         sched.human_description = "Create and upload ssh-key to DO"
         sched.on_success = ["droplet"]
@@ -127,7 +127,7 @@ class Main(newSchedStack):
         # Create droplet
         sched = self.new_schedule()
         sched.job = "droplet"
-        sched.archive.timeout = 1800
+        sched.archive.run_timeout = 1200
         sched.archive.timewait = 180
         sched.human_description = "Create droplet on DO"
         sched.on_success = ["jenkins_ans"]
@@ -136,7 +136,7 @@ class Main(newSchedStack):
         # Install Jenkins
         sched = self.new_schedule()
         sched.job = "jenkins_ans"
-        sched.archive.timeout = 1800
+        sched.archive.run_timeout = 1800
         sched.archive.timewait = 180
         sched.human_description = "Install Jenkins on VM"
         self.add_schedule()
