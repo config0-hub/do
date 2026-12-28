@@ -1,11 +1,11 @@
-# Config0 DigitalOcean stacks
+# Config0 DigitalOcean workflows
 
 Use `droplet` for a virtual machine or `doks` for a Kubernetes cluster.
-[do_postgres](stacks/_config0_configs/do_postgres/_docs/README.md)
+[do_postgres](workflows/_config0_configs/do_postgres/_docs/README.md)
 creates a managed PostgreSQL cluster and its trusted sources. These
-stacks read `DO_TOKEN` from the run_definition's input variables.
+workflows read `DO_TOKEN` from the run_definition's input variables.
 
-[do_spaces](stacks/_config0_configs/do_spaces/_docs/README.md) creates a
+[do_spaces](workflows/_config0_configs/do_spaces/_docs/README.md) creates a
 versioned private bucket with a separate pair of Spaces access keys.
 
 `do_ssh_upload` looks up a recorded public key. `do_ssh_upload_public` accepts
@@ -51,7 +51,7 @@ Verify the live resources and check drift.
 
 During rotation update the run_definition input set, the hub parameter and
 the target SecureString identified by the resource's `ssm_name`.
-Remove Run Workflow needs that target copy. A stack Rerun refreshes it but
-also reapplies the stack inputs. Reconcile them with Git first. Verify
+Remove Run Workflow needs that target copy. A workflow Rerun refreshes it but
+also reapplies the workflow inputs. Reconcile them with Git first. Verify
 the new credentials before revoking the old ones. After removal, have
 the owner retire the hub parameter when no other folder needs it.

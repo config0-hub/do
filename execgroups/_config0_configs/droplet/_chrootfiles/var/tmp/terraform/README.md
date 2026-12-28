@@ -23,7 +23,7 @@ module "do_droplet" {
 
 ## Module inputs
 
-These are the module defaults. The Config0 `droplet` stack supplies its own
+These are the module defaults. The Config0 `droplet` workflow supplies its own
 hostname default and does not declare an `image` argument.
 
 | Name | Description | Type | Default | Required |
