@@ -1,11 +1,11 @@
 # Config0 DigitalOcean workflows
 
 Use `droplet` for a virtual machine or `doks` for a Kubernetes cluster.
-[do_postgres](workflows/_config0_configs/do_postgres/_docs/README.md)
+[do_postgres](config0/assets/_workflows/do_postgres/_docs/README.md)
 creates a managed PostgreSQL cluster and its trusted sources. These
 workflows read `DO_TOKEN` from the run_definition's input variables.
 
-[do_spaces](workflows/_config0_configs/do_spaces/_docs/README.md) creates a
+[do_spaces](config0/assets/_workflows/do_spaces/_docs/README.md) creates a
 versioned private bucket with a separate pair of Spaces access keys.
 
 `do_ssh_upload` looks up a recorded public key. `do_ssh_upload_public` accepts
