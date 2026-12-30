@@ -20,92 +20,98 @@ class Main(newSchedWorkflow):
 
     def __init__(self, workflowargs):
         newSchedWorkflow.__init__(self, workflowargs)
+        wf = self.wf
+        # Add required subworkflows
+        wf.add_subworkflow("config0-hub:::do::new_do_ssh_key")
+        wf.add_subworkflow("config0-hub:::do::droplet")
+        wf.add_subworkflow("config0-hub:::jenkins::jenkins_on_docker")
 
+    def _declare_common_inputs(self):
+        wf = self.wf
         # Add required parameters
-        self.parse.add_required(key="name", types="str")
-        self.parse.add_required(key="do_region", tags="droplet", types="str", default="NYC1")
-        self.parse.add_required(key="size", tags="droplet", types="str", default="s-1vcpu-2gb")
+        wf.required("name", types="str")
+        wf.required("do_region", tags="droplet", types="str", default="NYC1")
+        wf.required("size", tags="droplet", types="str", default="s-1vcpu-2gb")
 
         # Add optional parameters
-        self.parse.add_optional(key="with_monitoring", tags="droplet", types="bool")
-        self.parse.add_optional(key="with_backups", tags="droplet", types="bool")
-        self.parse.add_optional(key="with_ipv6", tags="droplet", types="bool")
-        self.parse.add_optional(key="with_resize_disk", tags="droplet", types="bool")
-        self.parse.add_optional(key="cloud_tags_hash", tags="ssh_key,droplet", types="str")
-
-        # Add required subworkflows
-        self.workflow.add_subworkflow("config0-hub:::do::new_do_ssh_key")
-        self.workflow.add_subworkflow("config0-hub:::do::droplet")
-        self.workflow.add_subworkflow("config0-hub:::jenkins::jenkins_on_docker")
-
-        self.workflow.init_subworkflows()
+        wf.optional("with_monitoring", tags="droplet", types="bool")
+        wf.optional("with_backups", tags="droplet", types="bool")
+        wf.optional("with_ipv6", tags="droplet", types="bool")
+        wf.optional("with_resize_disk", tags="droplet", types="bool")
+        wf.optional("cloud_tags_hash", tags="ssh_key,droplet", types="str")
 
     def _set_hostname(self):
-        self.workflow.set_variable("hostname",
-                                   f"{self.workflow.name}-vm",
-                                   tags="droplet,jenkins",
-                                   types="str")
+        wf = self.wf
+        wf.set_variable(
+            "hostname", f"{wf.vars.name}-vm", tags="droplet,jenkins", types="str"
+        )
 
     def _set_ssh_key_name(self):
-        self.workflow.set_variable("ssh_key_name",
-                                   f"{self.workflow.name}-ssh-key",
-                                   tags="ssh_key,jenkins",
-                                   types="str")
+        wf = self.wf
+        wf.set_variable(
+            "ssh_key_name", f"{wf.vars.name}-ssh-key", tags="ssh_key,jenkins", types="str"
+        )
 
     def run_ssh_key(self):
-        self.workflow.init_variables()
+        wf = self.wf
+        self._declare_common_inputs()
         self._set_ssh_key_name()
-        self.workflow.verify_variables()
+        wf.verify_variables()
 
-        arguments = self.workflow.get_tagged_vars(tag="ssh_key", output="dict")
+        arguments = wf.get_tagged_vars(tag="ssh_key", output="dict")
 
-        human_description = f"Create and upload ssh key name {self.workflow.ssh_key_name}"
+        human_description = f"Create and upload ssh key name {wf.vars.ssh_key_name}"
         inputargs = {
             "arguments": arguments,
             "automation_phase": "infrastructure",
             "human_description": human_description
         }
 
-        return self.workflow.new_do_ssh_key.insert(display=True, **inputargs)
+        return wf.workflows.new_do_ssh_key.insert(display=True, **inputargs)
 
     def run_droplet(self):
+        wf = self.wf
+        self._declare_common_inputs()
+
         # by default, it references a selector defined in the config0.yml
-        self.parse.add_required(key="ssh_key_id",
-                                tags="droplet",
-                                types="str",
-                                default="selector:::ssh_key_info::ssh_key_id")
+        wf.required(
+            "ssh_key_id",
+            tags="droplet",
+            types="str",
+            default="selector:::ssh_key_info::ssh_key_id",
+        )
 
-        self.workflow.init_variables()
         self._set_hostname()
-        self.workflow.verify_variables()
+        wf.verify_variables()
 
-        arguments = self.workflow.get_tagged_vars(tag="droplet", output="dict")
+        arguments = wf.get_tagged_vars(tag="droplet", output="dict")
 
-        human_description = f'Create droplet hostname {self.workflow.hostname}'
+        human_description = f'Create droplet hostname {wf.vars.hostname}'
         inputargs = {
             "arguments": arguments,
             "automation_phase": "infrastructure",
             "human_description": human_description
         }
 
-        return self.workflow.droplet.insert(display=True, **inputargs)
+        return wf.workflows.droplet.insert(display=True, **inputargs)
 
     def run_jenkins_ans(self):
-        self.workflow.init_variables()
+        wf = self.wf
+        self._declare_common_inputs()
         self._set_ssh_key_name()
         self._set_hostname()
-        self.workflow.verify_variables()
+        wf.verify_variables()
 
-        arguments = self.workflow.get_tagged_vars(tag="jenkins", output="dict")
+        arguments = wf.get_tagged_vars(tag="jenkins", output="dict")
 
-        human_description = f"Install Jenkins on hostname {self.workflow.hostname}"
+        human_description = f"Install Jenkins on hostname {wf.vars.hostname}"
         inputargs = {
             "arguments": arguments,
             "automation_phase": "infrastructure",
             "human_description": human_description
         }
 
-        return self.workflow.jenkins_on_docker.insert(display=True, **inputargs)
+        return wf.workflows.jenkins_on_docker.insert(display=True, **inputargs)
 
     def run(self):
         self.add_job("ssh_key")

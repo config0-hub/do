@@ -18,59 +18,52 @@
 from config0_publisher.terraform import TFConstructor
 
 
-def run(workflowargs):
+def run(wf):
     """Register a supplied SSH public key in DigitalOcean."""
-    workflow = newWorkflow(workflowargs)
-    workflow.archive.run_timeout = 600
+    wf.run_timeout = 600
 
-    workflow.parse.add_required(key="key_name", types="str")
-    workflow.parse.add_optional(key="public_key", types="str")
+    key_name = wf.required("key_name", types="str")
+    wf.optional("public_key", types="str")
 
-    workflow.add_execgroup("config0-hub:::do::ssh_key_upload", "tf_execgroup")
-    workflow.add_subworkflow("config0-hub:::config0_core::tf_executor")
-
-    workflow.init_variables()
-    workflow.init_execgroups()
-    workflow.init_subworkflows()
+    wf.add_execgroup("config0-hub:::do::ssh_key_upload", "tf_execgroup")
+    wf.add_subworkflow("config0-hub:::config0_core::tf_executor")
 
     # Encode literal key text once. The input variable already holds base64.
-    public_key = workflow.get_attr("public_key")
+    public_key = wf.get_attr("public_key")
     if public_key:
-        public_key = workflow.serialize(public_key, json=False)
+        public_key = wf.serialize(public_key, json=False)
     else:
-        public_key = workflow.inputvars.get("public_key")
+        public_key = wf.inputvars.get("public_key")
 
     if not public_key:
         msg = "public_key is missing"
         raise Exception(msg)
 
-    workflow.set_variable("ssh_public_key", public_key, tags="tfvar", types="str")
-    workflow.set_variable("ssh_key_name", workflow.key_name, tags="tfvar,db", types="str")
-    workflow.set_variable("timeout", 600)
+    wf.set_variable("ssh_public_key", public_key, tags="tfvar", types="str")
+    wf.set_variable("ssh_key_name", key_name, tags="tfvar,db", types="str")
+    wf.vars.timeout = 600
 
     ssm_obj = {
-        "DIGITALOCEAN_TOKEN": workflow.inputvars["DO_TOKEN"],
-        "DIGITALOCEAN_ACCESS_TOKEN": workflow.inputvars["DO_TOKEN"]
+        "DIGITALOCEAN_TOKEN": wf.inputvars["DO_TOKEN"],
+        "DIGITALOCEAN_ACCESS_TOKEN": wf.inputvars["DO_TOKEN"]
     }
 
-    tf = TFConstructor(workflow=workflow,
-                       execgroup_name=workflow.tf_execgroup.name,
+    tf = TFConstructor(workflow=wf,
+                       execgroup_name=wf.execgroups.tf_execgroup.name,
                        provider="do",
                        tf_runtime="tofu:1.13.11",
                        ssm_obj=ssm_obj,
-                       resource_name=workflow.ssh_key_name,
+                       resource_name=wf.vars.ssh_key_name,
                        resource_type="ssh_public_key")
 
     # A DigitalOcean SSH key has no region, so the state keys on "global".
     tf.include(values={
-        "name": workflow.ssh_key_name,
-        "ssh_key_name": workflow.ssh_key_name
+        "name": wf.vars.ssh_key_name,
+        "ssh_key_name": wf.vars.ssh_key_name
     })
 
     tf.include(maps={"id": "ssh_key_id"})
 
     tf.output(keys=["id", "name", "ssh_key_id"])
 
-    workflow.tf_executor.insert(display=True, **tf.get())
-
-    return workflow.get_results()
+    wf.workflows.tf_executor.insert(display=True, **tf.get())

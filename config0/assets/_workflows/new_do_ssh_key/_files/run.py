@@ -18,51 +18,40 @@
 from config0_publisher.terraform import TFConstructor
 
 
-def run(workflowargs):
+def run(wf):
     """Create an EC2 key pair and register the public key in DigitalOcean."""
-    workflow = newWorkflow(workflowargs)
-    workflow.archive.run_timeout = 900
+    wf.run_timeout = 900
 
-    workflow.parse.add_optional(key="name", types="str", tags="upload")
-    workflow.parse.add_optional(key="ssh_key_name", types="str")
+    wf.optional("name", types="str", tags="upload")
+    ssh_key_name = wf.optional("ssh_key_name", types="str")
 
     # EC2 stores the private key in Parameter Store in this AWS region.
-    workflow.parse.add_optional(key="aws_default_region",
-                                default="ap-northeast-1",
-                                tags="tfvar,db,resource,tf_exec_env",
-                                types="str")
+    wf.optional("aws_default_region",
+                default="ap-northeast-1",
+                tags="tfvar,db,resource,tf_exec_env",
+                types="str")
+    wf.optional("cloud_tags_hash", types="str", tags="upload")
 
-    workflow.parse.add_optional(key="cloud_tags_hash",
-                                types="str",
-                                tags="upload")
+    wf.add_execgroup("config0-hub:::aws::ssh_key_pair", "tf_execgroup")
+    wf.add_subworkflow("config0-hub:::config0_core::tf_executor")
+    wf.add_subworkflow("config0-hub:::do::do_ssh_upload")
 
-    workflow.add_execgroup("config0-hub:::aws::ssh_key_pair", "tf_execgroup")
-    workflow.add_subworkflow("config0-hub:::config0_core::tf_executor")
-    workflow.add_subworkflow("config0-hub:::do::do_ssh_upload")
+    if not wf.get_attr("name") and wf.get_attr("ssh_key_name"):
+        wf.set_variable("name", ssh_key_name, tags="upload", types="str")
 
-    workflow.init_variables()
-    workflow.init_execgroups()
-    workflow.init_subworkflows()
-
-    if not workflow.get_attr("name") and workflow.get_attr("ssh_key_name"):
-        workflow.set_variable("name",
-                              workflow.ssh_key_name,
-                              tags="upload",
-                              types="str")
-
-    if not workflow.get_attr("name"):
+    if not wf.get_attr("name"):
         raise Exception("either name or ssh_key_name required")
 
-    workflow.set_variable("key_name", workflow.name, tags="tfvar,db", types="str")
+    wf.set_variable("key_name", wf.vars.name, tags="tfvar,db", types="str")
 
-    workflow.verify_variables()
+    wf.verify_variables()
 
     # Record the SSM path, not the private key.
-    tf = TFConstructor(workflow=workflow,
+    tf = TFConstructor(workflow=wf,
                        provider="aws",
-                       execgroup_name=workflow.tf_execgroup.name,
+                       execgroup_name=wf.execgroups.tf_execgroup.name,
                        tf_runtime="tofu:1.13.11",
-                       resource_name=workflow.key_name,
+                       resource_name=wf.vars.key_name,
                        resource_type="ssh_key_pair")
 
     tf.include(keys=["key_name",
@@ -70,16 +59,14 @@ def run(workflowargs):
                      "public_key",
                      "private_key_ssm_path"])
 
-    workflow.tf_executor.insert(display=True, **tf.get())
+    wf.workflows.tf_executor.insert(display=True, **tf.get())
 
     # do_ssh_upload looks up the public key by name in the ssh_key_pair record.
-    arguments = workflow.get_tagged_vars(tag="upload", output="dict")
-    human_description = f"upload ssh_public_key {workflow.name} to DO"
+    arguments = wf.get_tagged_vars(tag="upload", output="dict")
+    human_description = f"upload ssh_public_key {wf.vars.name} to DO"
     inputargs = {
         "arguments": arguments,
         "automation_phase": "infrastructure",
         "human_description": human_description
     }
-    workflow.do_ssh_upload.insert(display=True, **inputargs)
-
-    return workflow.get_results()
+    wf.workflows.do_ssh_upload.insert(display=True, **inputargs)

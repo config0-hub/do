@@ -20,64 +20,30 @@ import shlex
 from config0_publisher.terraform import TFConstructor
 
 
-def run(workflowargs):
+def run(wf):
     """Declare a DigitalOcean Kubernetes cluster with one autoscaling node pool."""
-    workflow = newWorkflow(workflowargs)
-    workflow.archive.run_timeout = 3600
+    wf.run_timeout = 3600
 
-    workflow.parse.add_required(key="doks_cluster_name",
-                                tags="tfvar,db",
-                                types="str")
+    doks_cluster_name = wf.required("doks_cluster_name", tags="tfvar,db", types="str")
+    wf.required("do_region", tags="tfvar,db", types="str", default="lon1")
+    wf.optional("doks_cluster_version", tags="tfvar,db", types="str", default="1.37")
+    wf.optional("doks_cluster_pool_size", tags="tfvar", types="str", default="s-1vcpu-2gb-amd")
+    wf.optional("doks_cluster_pool_node_count", tags="tfvar", types="int", default="1")
+    wf.optional("doks_cluster_autoscale_min", tags="tfvar", types="int", default="1")
+    wf.optional("doks_cluster_autoscale_max", tags="tfvar", types="int", default="3")
+    tf_runtime = wf.optional("tf_runtime", default="tofu:1.13.11", types="str")
 
-    workflow.parse.add_required(key="do_region",
-                                tags="tfvar,db",
-                                types="str",
-                                default="lon1")
+    wf.add_execgroup("config0-hub:::do::doks", "tf_execgroup")
+    wf.add_subworkflow("config0-hub:::config0_core::tf_executor")
 
-    workflow.parse.add_optional(key="doks_cluster_version",
-                                tags="tfvar,db",
-                                types="str",
-                                default="1.37")
+    wf.vars.timeout = 2700
 
-    workflow.parse.add_optional(key="doks_cluster_pool_size",
-                                tags="tfvar",
-                                types="str",
-                                default="s-1vcpu-2gb-amd")
-
-    workflow.parse.add_optional(key="doks_cluster_pool_node_count",
-                                tags="tfvar",
-                                types="int",
-                                default="1")
-
-    workflow.parse.add_optional(key="doks_cluster_autoscale_min",
-                                tags="tfvar",
-                                types="int",
-                                default="1")
-
-    workflow.parse.add_optional(key="doks_cluster_autoscale_max",
-                                tags="tfvar",
-                                types="int",
-                                default="3")
-
-    workflow.parse.add_optional(key="tf_runtime",
-                                default="tofu:1.13.11",
-                                types="str")
-
-    workflow.add_execgroup("config0-hub:::do::doks", "tf_execgroup")
-    workflow.add_subworkflow("config0-hub:::config0_core::tf_executor")
-
-    workflow.init_variables()
-    workflow.init_execgroups()
-    workflow.init_subworkflows()
-
-    workflow.set_variable("timeout", 2700)
-
-    tf = TFConstructor(workflow=workflow,
-                       execgroup_name=workflow.tf_execgroup.name,
+    tf = TFConstructor(workflow=wf,
+                       execgroup_name=wf.execgroups.tf_execgroup.name,
                        provider="do",
-                       ssm_obj={"DIGITALOCEAN_TOKEN": shlex.quote(workflow.inputvars["DO_TOKEN"])},
-                       tf_runtime=workflow.tf_runtime,
-                       resource_name=workflow.doks_cluster_name,
+                       ssm_obj={"DIGITALOCEAN_TOKEN": shlex.quote(wf.inputvars["DO_TOKEN"])},
+                       tf_runtime=tf_runtime,
+                       resource_name=doks_cluster_name,
                        resource_type="doks")
 
     tf.output(keys=["cluster_id",
@@ -88,6 +54,4 @@ def run(workflowargs):
                     "vpc_uuid",
                     "endpoint"])
 
-    workflow.tf_executor.insert(display=True, **tf.get())
-
-    return workflow.get_results()
+    wf.workflows.tf_executor.insert(display=True, **tf.get())
